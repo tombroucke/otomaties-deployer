@@ -284,6 +284,16 @@ dep wordfence:default_configuration
 dep htaccess:add_all_rules
 ```
 
+#### Allow blob: web workers in Content-Security-Policy
+
+WordPress 7.1+ processes uploaded images in a Web Worker created from a `blob:` URL. Without `worker-src 'self' blob:` in the CSP, uploads fail with "The image may be corrupted". `htaccess:security_headers` skips sites that already have the snippet, so patch existing sites with:
+
+```bash
+dep htaccess:csp_allow_blob_workers <host>
+```
+
+This adds `blob:` to `worker-src` (or adds `worker-src 'self' blob:;`), fixes the invalid `worker-src: blob:` syntax and leaves the rest of the CSP untouched. It is included in `htaccess:add_all_rules`.
+
 ### Database handling
 
 #### Pull database from production

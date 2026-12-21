@@ -7,6 +7,7 @@ use function Deployer\get;
 use function Deployer\run;
 use function Deployer\task;
 use function Deployer\test;
+use function Deployer\writeln;
 use function Otomaties\Deployer\cleanPath;
 use function Otomaties\Deployer\createFileIfNotExists;
 
@@ -42,6 +43,37 @@ task('htaccess:security_headers', function () {
     appendToHtaccess('snippets/htaccess/security-headers.txt');
 });
 
+desc('Patch .htaccess: allow blob: web workers in Content-Security-Policy');
+task('htaccess:csp_allow_blob_workers', function () {
+    $deployPath = get('deploy_path');
+    $webRoot = get('web_root');
+
+    $htaccessPath = cleanPath("{$deployPath}/shared/{$webRoot}/.htaccess");
+
+    if (! test('[ -f ' . escapeshellarg($htaccessPath) . ' ]')) {
+        writeln('<comment>.htaccess not found, skipping</comment>');
+
+        return;
+    }
+
+    // Only touch Content-Security-Policy header lines:
+    // 1. fix invalid `worker-src: blob:` (with colon)
+    // 2. drop any other colon after worker-src
+    // 3. add worker-src if missing
+    // 4. add blob: to an existing worker-src that lacks it
+    $sedScript = <<<'SED'
+/Content-Security-Policy[[:space:]]\+"/{
+s/worker-src:[[:space:]]*blob:[[:space:]]*;/worker-src 'self' blob:;/g
+s/worker-src:[[:space:]]*blob:[[:space:]]*"/worker-src 'self' blob:;"/g
+s/worker-src:[[:space:]]*/worker-src /g
+/worker-src/!s/\(Content-Security-Policy[[:space:]]\+"\)/\1worker-src 'self' blob:; /
+/worker-src[^;"]*blob:/!s/\(worker-src[^;"]*\)/\1 blob:/
+}
+SED;
+
+    run('sed -i ' . escapeshellarg($sedScript) . ' ' . escapeshellarg($htaccessPath));
+});
+
 function appendToHtaccess(string $filepath): void
 {
     $deployPath = get('deploy_path');
@@ -68,4 +100,5 @@ task('htaccess:add_all_rules', [
     'htaccess:7g_firewall',
     'htaccess:cache_headers',
     'htaccess:security_headers',
+    'htaccess:csp_allow_blob_workers',
 ]);
