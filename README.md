@@ -294,6 +294,16 @@ dep htaccess:csp_allow_blob_workers <host>
 
 This adds `blob:` to `worker-src` (or adds `worker-src 'self' blob:;`), fixes the invalid `worker-src: blob:` syntax and leaves the rest of the CSP untouched. It is included in `htaccess:add_all_rules`.
 
+#### Allow blob: frames in Content-Security-Policy
+
+Some plugins and WordPress features open content in an iframe from a `blob:` URL (e.g. `Framing 'blob:https://example.com/…' violates the following Content Security Policy directive: "frame-src …"`). `frame-src` does not fall back to `worker-src`, so `blob:` has to be allowed there too. Patch existing sites with:
+
+```bash
+dep htaccess:csp_allow_blob_frames <host>
+```
+
+This adds `blob:` to `frame-src` and removes the redundant `youtube-nocookie.com` source (already covered by `https:`), leaving the rest of the CSP untouched. If the CSP has no `frame-src`, nothing is changed. It is included in `htaccess:add_all_rules`.
+
 ### Database handling
 
 #### Pull database from production

@@ -4,7 +4,7 @@
   Header set X-XSS-Protection "1; mode=block"
   Header set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "no-referrer-when-downgrade"
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: http: https: *.gravatar.com; worker-src 'self' blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' http: https: googletagmanager.com fontawesome.com kit.fontawesome.com use.fontawesome.com; style-src 'self' 'unsafe-inline' http: https: fonts.googleapis.com *.fontawesome.com; font-src 'self' data: http: https: fonts.googleapis.com themes.googleusercontent.com *.fontawesome.com; connect-src https: *.fontawesome.com; frame-src 'self' blob: https: youtube-nocookie.com; frame-ancestors 'self';"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: http: https: *.gravatar.com; worker-src 'self' blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' http: https: googletagmanager.com fontawesome.com kit.fontawesome.com use.fontawesome.com; style-src 'self' 'unsafe-inline' http: https: fonts.googleapis.com *.fontawesome.com; font-src 'self' data: http: https: fonts.googleapis.com themes.googleusercontent.com *.fontawesome.com; connect-src https: *.fontawesome.com; frame-src 'self' blob: https:; frame-ancestors 'self';"
   Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), fullscreen=(self)"
 </IfModule>
 # END security headers

@@ -74,6 +74,33 @@ SED;
     run('sed -i ' . escapeshellarg($sedScript) . ' ' . escapeshellarg($htaccessPath));
 });
 
+desc('Patch .htaccess: allow blob: frames in Content-Security-Policy');
+task('htaccess:csp_allow_blob_frames', function () {
+    $deployPath = get('deploy_path');
+    $webRoot = get('web_root');
+
+    $htaccessPath = cleanPath("{$deployPath}/shared/{$webRoot}/.htaccess");
+
+    if (! test('[ -f ' . escapeshellarg($htaccessPath) . ' ]')) {
+        writeln('<comment>.htaccess not found, skipping</comment>');
+
+        return;
+    }
+
+    // Only touch Content-Security-Policy header lines that have a frame-src
+    // (without one, default-src governs frames and is left alone):
+    // 1. drop the redundant youtube-nocookie.com source (https: covers it)
+    // 2. add blob: to frame-src if it lacks it
+    $sedScript = <<<'SED'
+/Content-Security-Policy[[:space:]]\+"/{
+s/\(frame-src[^;"]*\)[[:space:]]\+youtube-nocookie\.com/\1/g
+/frame-src[^;"]*blob:/!s/\(frame-src[^;"]*\)/\1 blob:/
+}
+SED;
+
+    run('sed -i ' . escapeshellarg($sedScript) . ' ' . escapeshellarg($htaccessPath));
+});
+
 function appendToHtaccess(string $filepath): void
 {
     $deployPath = get('deploy_path');
@@ -101,4 +128,5 @@ task('htaccess:add_all_rules', [
     'htaccess:cache_headers',
     'htaccess:security_headers',
     'htaccess:csp_allow_blob_workers',
+    'htaccess:csp_allow_blob_frames',
 ]);
